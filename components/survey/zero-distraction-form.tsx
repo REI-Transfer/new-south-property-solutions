@@ -42,6 +42,8 @@ import {
   HardHat,
   Eye,
 } from "lucide-react"
+import { AgreementLine } from "@/components/agreement-line"
+import { SUBMIT_LABEL } from "@/lib/consent"
 import { AddressAutocomplete, type AddressDetails, type ServiceArea } from "@/components/survey/address-autocomplete"
 import { readCapturedTracking } from "@/components/tracking/tracking-capture"
 import { scoreLead } from "@/lib/lead-scoring"
@@ -62,6 +64,8 @@ type Props = {
   // "no-reason" hard-disqualifier. Passed from the server page (config.motivationV2)
   // — this client component must NOT import lib/config.
   motivationV2?: boolean
+  /** Company name in the agreement line (config.companyName). */
+  companyName?: string
 }
 
 type FormState = {
@@ -259,7 +263,7 @@ function StepHeader({ children }: { children: React.ReactNode }) {
   )
 }
 
-export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPropertyTypes, phoneHref, phoneDisplay, motivationV2 = false }: Props) {
+export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPropertyTypes, phoneHref, phoneDisplay, motivationV2 = false, companyName }: Props) {
   const [step, setStep] = useState(1)
   const TOTAL_STEPS = 8
   const [outsideAreaError, setOutsideAreaError] = useState(false)
@@ -404,6 +408,7 @@ export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPro
         captured_at:  tracking.captured_at  ?? "",
 
         lead_stage: 'complete',
+        tcpa_consent: true,
         funnel_variant: 'v3-zero-distraction',
         page_url: typeof window !== "undefined" ? window.location.href : "",
       }
@@ -693,7 +698,7 @@ export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPro
             )}
             <NextButton
               accentColor={accentColor}
-              label={submitting ? "Sending..." : "Get My Cash Offer"}
+              label={submitting ? "Sending..." : SUBMIT_LABEL}
               disabled={
                 submitting ||
                 !form.firstName.trim() ||
@@ -703,9 +708,7 @@ export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPro
               }
               onClick={submit}
             />
-            <p className="text-xs text-gray-500 text-center px-2">
-              By tapping above you agree to be contacted about your offer. No spam. No obligation.
-            </p>
+            <AgreementLine companyName={companyName} />
           </div>
         </div>
       )}
